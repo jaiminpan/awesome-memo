@@ -40,6 +40,7 @@ network_secret = "w0VYFACSrRvo09bzvkdQ"
 
 [flags]
 
+
 [[peer]]
 uri = "tcp://13.13.13.13:11010"
 
@@ -76,6 +77,8 @@ network_name = "easytier-net"
 network_secret = "w0VYFACSrRvo09bzvkdQ"
 
 [flags]
+# bind_device = true
+latency_first = true
 
 [[peer]]
 uri = "tcp://13.13.13.13:11010"

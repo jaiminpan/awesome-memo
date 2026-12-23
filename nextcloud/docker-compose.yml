@@ -1,0 +1,51 @@
+# https://docs.nextcloud.com/server/latest/admin_manual/office/example-docker.html
+# https://github.com/nextcloud/docker/blob/master/README.md
+
+services:
+  nextcloud:
+    image: nextcloud:35.0.1
+    container_name: nextcloud_35
+    restart: always
+    ports:
+      - "8383:80"
+    volumes:
+      - /data/appdatas/nextcloud/data:/var/www/html
+    environment:
+      - MYSQL_HOST=host.docker.internal
+      - MYSQL_DATABASE=nextcloud
+      - MYSQL_USER=nextcloud
+      - MYSQL_PASSWORD=your_password
+      - REDIS_HOST=nextcloud-redis   # 关键：指定 Redis 主机名为容器名
+      # === 添加以下三行解决该 HTTPS 报错 ===
+      - NEXTCLOUD_TRUSTED_DOMAINS=yourdomain.com
+      - OVERWRITEPROTOCOL=https
+      - OVERWRITECLIURL=https://yourdomain.com
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - nextcloud-redis            # 优化：确保 Redis 先启动，Nextcloud 后启动
+
+  # Nextcloud 专属的 Redis 实例
+  nextcloud-redis:
+    image: redis:alpine
+    container_name: nextcloud-redis
+    restart: unless-stopped
+    volumes:
+      - /data/appdatas/nextcloud/redis:/data
+
+
+services:
+  nextcloud:
+    image: nextcloud/all-in-one:latest
+    restart: unless-stopped
+    container_name: nextcloud-aio-mastercontainer
+    volumes:
+      - nextcloud_aio_mastercontainer:/mnt/docker-aio-config
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    ports:
+       - 8090:8080 # change the port on the left side if it's already in use on your host system.
+    environment:
+       - APACHE_PORT=11000  # change this port number if 11000 is already in use on your host system.
+       - APACHE_DISABLE_REWRITE_IP=1
+       - NEXTCLOUD_TRUSTED_DOMAINS=pan.gugu.ovh 31.22.109.18 # Your domain name + proxy host IP
+       - TRUSTED_PROXIES=31.22.109.18 # proxy host IP

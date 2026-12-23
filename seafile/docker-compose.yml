@@ -1,0 +1,36 @@
+services:
+  memcached:
+    image: memcached:1.6.18
+    container_name: seafile-memcached
+    entrypoint: memcached -m 256
+    networks:
+      - seafile-net
+          
+  seafile:
+    image: seafileltd/seafile-mc:11.0-latest
+    container_name: seafile
+    ports:
+      - "8989:80"
+#     - "443:443"  # If https is enabled, cancel the comment.
+    volumes:
+      - /data/appdatas/seafile/data:/shared   # Required, specifies the path to Seafile data persistent store.
+    environment:
+      - DB_HOST=127.0.0.1
+      - DB_ROOT_PASSWD=root1234  # Required, the value should be root's password of MySQL service.
+      - TIME_ZONE=Etc/UTC  # Optional, default is UTC. Should be uncomment and set to your local time zone.
+      - SEAFILE_ADMIN_EMAIL=admin@admin.com # Specifies Seafile admin user, default is 'me@example.com'.
+      - SEAFILE_ADMIN_PASSWORD=asecret     # Specifies Seafile admin password, default is 'asecret'.
+      - SEAFILE_SERVER_LETSENCRYPT=false   # Whether to use https or not.
+      - SEAFILE_SERVER_HOSTNAME=file.test.com # Specifies your host name if https is enabled.
+        # 新增下面這行，直接把網域寫進 Django 可信清單
+      - CSRF_TRUSTED_ORIGINS=https://您的網域名稱
+
+    depends_on:
+      - memcached
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - seafile-net
+
+networks:
+  seafile-net:
