@@ -55,3 +55,17 @@ networks:
       - ./data/kafka-data:/var/lib/kafka
       - ./data/kafka-logs:/var/log/kafka
 
+  kafka-ui:
+    image: kafbat/kafka-ui:latest
+    container_name: kafka-ui
+    restart: unless-stopped
+    ports:
+      # 【关键修改】仅允许本机（Nginx）访问，彻底封死公网直连 18080 端口
+      - "127.0.0.1:18080:8080"
+    environment:
+      - KAFKA_CLUSTERS_0_NAME=uta
+      - KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS=172.0.0.1:9092,172.0.0.2:9092,172.0.0.3:9092
+      # 【可选双保险】开启内置账号密码登录（与 Nginx 密码二选一或叠加使用）
+      - AUTH_TYPE=LOGIN_FORM
+      - SPRING_SECURITY_USER_NAME=admin
+      - SPRING_SECURITY_USER_PASSWORD=这里换成你的强密码
